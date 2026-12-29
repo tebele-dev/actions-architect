@@ -1,12 +1,14 @@
-#ACTIONS ARCHITECT
+# ACTIONS ARCHITECT
 
 This portfolio project tackles the challenge of creating a website that is both built with AI and uses AI.
 
+## Table of Contents
 
-PROMPT (UI)
+	*	Prompt (UI)
 
-This is an AI-Assisted prompt, drafted with Deepseek targeting Google Stitch
-
+	*	Prompt (Angular Project - DeepSeek-V4.1-Flash)
+	
+## PROMPT (UI)
 
 ACTIONS ARCHITECT — FRONTEND SPECIFICATION (LOCKED)
 
@@ -298,3 +300,49 @@ Learn conversational Spanish (Active): 6 steps (3 done: Pick a daily 15-minute s
 Plan the Q3 team offsite (Completed): 5 steps (all 5 done: Collect date preferences from the team task 1h, Set budget with finance task 2h, Shortlist 3 venues task 3h, Pick the venue and book milestone 1h, Share final agenda task 1h).
 
 Scripted Architect messages: exact opening and follow-up copy for Analytics mode, Plans 1–3, and the 3-turn Refinement sequence.
+
+## PROMPT (Angular Project - DeepSeek-V4.1-Flash)
+
+Read through the project files `actions_architect_design_system.md` for the design system and `README.md` for the complete information about the system. From those specifications and the existing single-page UI, create an Angular project using TypeScript.
+
+Scope & strict constraints:
+- Visual/UI conversion only. Break up the existing single-page JavaScript/React UI into separate, clean Angular standalone components and TypeScript models.
+- Do NOT implement any new functionality, features, routes, API calls, backend services, authentication logic, or persistence beyond what already exists in the current frontend state.
+- Do NOT use Angular Router (`RouterModule`); keep the exact conditional rendering (`isAuthenticated` defaults to `true`, `activeView` defaults to `'plans'`).
+- Preserve every design rule from `actions_architect_design_system.md` verbatim:
+  - Exact hex palette (`#F7F6F3`, `#FFFFFF`, `#F2F0EC`, `#EAE7E2`, `#E5E2DC`, `#D4D0C8`, `#1A1814`, `#5C5851`, `#8C877E`, `#B8B3A9`, `#B8956A`, `#A6825A`, `#8F6D48`, `#F3EBDD`, `#8A3A2E`, `#C7A69E`).
+  - Fonts: Google Fonts `Instrument Serif` (400), `IBM Plex Sans` (400, 500, 600), and `IBM Plex Mono` (600) only.
+  - Icons: inline SVGs for `Plus`, `X`, `Check`, `Pencil`, `Trash2`, `Send`, and `ChevronDown` only—no other icon libraries.
+  - No gradients, no color transitions (`transition-colors`), no backdrop blur, no pill radii (`999px`; max `8px`), no emoji, no dark mode toggle, no toast notifications. Only `opacity 120ms ease-out` (drawer backdrop) and `transform 200ms ease-out` (drawer slide).
+
+Component & TypeScript structure to create:
+1. `src/app/models/actions-architect.model.ts`
+   - Define TypeScript interfaces/types: `StepType` (`'task' | 'delay' | 'milestone' | 'decision'`), `PlanStatus` (`'DRAFT' | 'Active' | 'Completed'`), `PlanStep`, `Plan`, `UserProfile`, `ChatMessage`, `AnalyticsSummary`, `DeleteModalState`, `EditStepModalState`.
+2. `src/app/data/hardcoded-data.ts`
+   - Port `INITIAL_USER`, `INITIAL_PLANS`, `INITIAL_PLAN_CONVERSATIONS`, `ANALYTICS_FOLLOWUPS`, `PLAN_FOLLOWUPS`, `REFINEMENT_TURNS`, and pure helpers (`parseHours`, `computePlanStatus`, `generateRefinedSteps`) into typed TypeScript.
+3. `src/app/components/icon/icon.component.ts`
+   - Reusable SVG icon component accepting `name` (`'Plus' | 'X' | 'Check' | 'Pencil' | 'Trash2' | 'Send' | 'ChevronDown'`) and `size`.
+4. `src/app/components/auth-view/auth-view.component.ts`
+   - Centered auth card (`Sign in` / `Sign up` tabs, prefilled email/password/confirm-password fields, inline `"Passwords do not match."` validation).
+5. `src/app/components/header/header.component.ts`
+   - Sticky 64px header with `Actions Architect` wordmark button and `Architect`, `Settings`, `Sign out` buttons.
+6. `src/app/components/footer/footer.component.ts`
+   - 64px footer with `© 2026 Actions Architect. All rights reserved.`.
+7. `src/app/components/analytics-section/analytics-section.component.ts`
+   - Clickable analytics grid (2-card row: `COMPLETION`, `HOURS`; 3-card row: `ALL`, `COMPLETED`, `NOT COMPLETED`) emitting a click event to clear the focused plan and reset analytics messages.
+8. `src/app/components/plans-list/plans-list.component.ts`
+   - Master column (`320px` on desktop) with `PLANS` header, `+ New Plan` button, plan rows with `DRAFT` badge and step count, focused row inset accent bar, and empty state.
+9. `src/app/components/plan-detail/plan-detail.component.ts` & `src/app/components/step-row/step-row.component.ts`
+   - Detail column empty state (`"Select a plan to see its steps, or start a new one."`) and focused plan view with inline-editable plan title, `Pencil`/`Trash2` plan actions, and step rows (custom `16x16` checkbox, 2-digit mono step number, click-to-edit inline textarea, step type tag, time estimate, and hover `Pencil`/`Trash2` buttons).
+10. `src/app/components/settings-view/settings-view.component.ts`
+    - `Back to plans` button, `User profile settings` header, `ACCOUNT` card, `PASSWORD` card with inline validation, and `DELETE ACCOUNT` card.
+11. `src/app/components/architect-drawer/architect-drawer.component.ts`
+    - Slide-over drawer (`420px` desktop, full-width `< 640px`, `0px` radius) with mode subtitle (`Analytics`, `Refining your plan`, or focused plan description), `ARCHITECT`/`YOU` message cards, auto-growing textarea, and `Send` button.
+12. Modals:
+    - `src/app/components/modals/new-plan-modal.component.ts` (`560px`, `"What are you planning?"`, 6-row textarea, `Cancel` + `"Start with Architect"`).
+    - `src/app/components/modals/edit-step-modal.component.ts` (`480px`, `"Edit step"`, 3-row definition textarea, native `<select>` with `ChevronDown`, time estimate input, `Cancel` + `"Save"`).
+    - `src/app/components/modals/delete-confirmation-modal.component.ts` (`400px`, `"Delete plan?"` / `"Delete step?"` / `"Delete account?"`, `"This can't be undone."`, `Cancel` + `"Delete"`).
+13. `src/app/app.component.ts`
+    - Holds the in-memory component state (replacing React `useState`/`useMemo`/`useEffect`), `Escape` key handler (modal first, then drawer), and wires all child components via `@Input()` / `@Output()`.
+
+Configure Tailwind in `tailwind.config.js` using the exact theme tokens from `actions_architect_design_system.md` and verify that the rendered Angular app matches the existing layout, spacing, typography, and interactions with zero new features added.

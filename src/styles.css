@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #f7f6f3;
+    color: #1a1814;
+    font-family: 'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 1px solid #1a1814;
+    outline-offset: 2px;
+  }
+}
+
+.no-focus-outline:focus-visible {
+  outline: none;
+}
+
+.plan-row-focused {
+  background-color: #eae7e2;
+  box-shadow: inset 2px 0 0 #b8956a;
+}
+
+.drawer-backdrop {
+  transition: opacity 120ms ease-out;
+}
+
+.drawer-panel {
+  transition: transform 200ms ease-out;
+}
+
+select.aa-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: none;
+}

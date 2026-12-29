@@ -1,0 +1,1534 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Actions Architect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Instrument+Serif&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'bg-canvas': '#F7F6F3',
+        'bg-surface': '#FFFFFF',
+        'bg-subtle': '#F2F0EC',
+        'bg-muted': '#EAE7E2',
+        'border-subtle': '#E5E2DC',
+        'border-default': '#D4D0C8',
+        'text-primary': '#1A1814',
+        'text-secondary': '#5C5851',
+        'text-tertiary': '#8C877E',
+        'text-disabled': '#B8B3A9',
+        'accent-base': '#B8956A',
+        'accent-hover': '#A6825A',
+        'accent-active': '#8F6D48',
+        'accent-subtle': '#F3EBDD',
+        'danger-text': '#8A3A2E',
+        'danger-border': '#C7A69E',
+      },
+      borderRadius: {
+        'none': '0px',
+        'control': '2px',
+        'card': '4px',
+        'modal': '6px',
+        'max': '8px',
+      },
+      spacing: {
+        's-4': '4px',
+        's-8': '8px',
+        's-12': '12px',
+        's-16': '16px',
+        's-20': '20px',
+        's-24': '24px',
+        's-32': '32px',
+        's-40': '40px',
+        's-48': '48px',
+        's-64': '64px',
+      },
+      fontFamily: {
+        'wordmark': ['"Instrument Serif"', 'sans-serif'],
+        'display': ['"Instrument Serif"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'section': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'caption': ['"IBM Plex Sans"', 'sans-serif'],
+        'stat': ['"IBM Plex Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'wordmark': ['18px', { lineHeight: '1.2', fontWeight: '400' }],
+        'display': ['24px', { lineHeight: '1.2', fontWeight: '400' }],
+        'drawer-title': ['20px', { lineHeight: '1.2', fontWeight: '400' }],
+        'plan-title': ['20px', { lineHeight: '1.3', fontWeight: '500' }],
+        'modal-title': ['16px', { lineHeight: '1.4', fontWeight: '500' }],
+        'section-header': ['15px', { lineHeight: '1.4', fontWeight: '500' }],
+        'body': ['14px', { lineHeight: '1.55', fontWeight: '400' }],
+        'body-medium': ['14px', { lineHeight: '1.4', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm-medium': ['13px', { lineHeight: '1.4', fontWeight: '500' }],
+        'label': ['12px', { lineHeight: '1.4', letterSpacing: '0.06em', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '1.4', fontWeight: '400' }],
+        'stat-big': ['32px', { lineHeight: '1.1', fontWeight: '600' }],
+        'stat-medium': ['20px', { lineHeight: '1.2', fontWeight: '600' }],
+        'stat-small': ['13px', { lineHeight: '1.4', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'drawer-backdrop': '120ms',
+        'drawer-slide': '200ms',
+      },
+      transitionDelay: {
+        'drawer-backdrop': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'drawer-backdrop': 'ease-out',
+        'drawer-slide': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #F7F6F3;
+      color: #1A1814;
+      font-family: "IBM Plex Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    :focus-visible {
+      outline: 1px solid #1A1814;
+      outline-offset: 2px;
+    }
+    .no-focus-outline:focus-visible {
+      outline: none;
+    }
+    .shadow-aa-sm {
+      box-shadow: 0 1px 2px rgba(26, 24, 20, 0.06);
+    }
+    .shadow-aa-md {
+      box-shadow: 0 2px 8px rgba(26, 24, 20, 0.08);
+    }
+    .plan-row-focused {
+      background-color: #EAE7E2;
+      box-shadow: inset 2px 0 0 #B8956A;
+    }
+    .drawer-backdrop {
+      transition: opacity 120ms ease-out;
+    }
+    .drawer-panel {
+      transition: transform 200ms ease-out;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom select arrow hiding so ChevronDown renders cleanly */
+    select.aa-select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-image: none;
+    }
+  </style>
+</head>
+<body class="bg-bg-canvas text-text-primary font-body">
+  <div id="root"></div>
+
+  <script>
+    (function () {
+      const { useState, useEffect, useRef, useMemo, createElement: h, Fragment } = React;
+
+      // Strictly limited icon set from lucide-react: Plus, X, Check, Pencil, Trash2, Send, ChevronDown
+      function Icon({ name, size = 16, className = "" }) {
+        const props = {
+          width: size,
+          height: size,
+          viewBox: "0 0 24 24",
+          fill: "none",
+          stroke: "currentColor",
+          strokeWidth: 1.75,
+          strokeLinecap: "round",
+          strokeLinejoin: "round",
+          className: className,
+          "aria-hidden": "true",
+        };
+        switch (name) {
+          case "Plus":
+            return h("svg", props,
+              h("path", { d: "M5 12h14" }),
+              h("path", { d: "M12 5v14" })
+            );
+          case "X":
+            return h("svg", props,
+              h("path", { d: "M18 6 6 18" }),
+              h("path", { d: "m6 6 12 12" })
+            );
+          case "Check":
+            return h("svg", props,
+              h("path", { d: "M20 6 9 17l-5-5" })
+            );
+          case "Pencil":
+            return h("svg", props,
+              h("path", { d: "M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" }),
+              h("path", { d: "m15 5 4 4" })
+            );
+          case "Trash2":
+            return h("svg", props,
+              h("path", { d: "M3 6h18" }),
+              h("path", { d: "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" }),
+              h("path", { d: "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" }),
+              h("line", { x1: "10", x2: "10", y1: "11", y2: "17" }),
+              h("line", { x1: "14", x2: "14", y1: "11", y2: "17" })
+            );
+          case "Send":
+            return h("svg", props,
+              h("path", { d: "m22 2-7 20-4-9-9-4Z" }),
+              h("path", { d: "M22 2 11 13" })
+            );
+          case "ChevronDown":
+            return h("svg", props,
+              h("path", { d: "m6 9 6 6 6-6" })
+            );
+          default:
+            return null;
+        }
+      }
+
+      // Hardcoded Initial Data
+      const INITIAL_USER = {
+        name: "Sam Rivera",
+        email: "sam@actionsarchitect.app",
+      };
+
+      const INITIAL_PLANS = [
+        {
+          id: "plan-1",
+          description: "Launch a personal portfolio site",
+          status: "Active",
+          steps: [
+            { id: "p1-s1", definition: "Decide on portfolio's core purpose (job search or client work)", type: "decision", estimate: "1h", done: true },
+            { id: "p1-s2", definition: "Sketch the site's sitemap on paper", type: "task", estimate: "2h", done: true },
+            { id: "p1-s3", definition: "Choose a stack (plain HTML or a framework)", type: "decision", estimate: "1h", done: true },
+            { id: "p1-s4", definition: "Write first draft of the About page", type: "task", estimate: "3h", done: false },
+            { id: "p1-s5", definition: "Wait 48h, then revise copy with fresh eyes", type: "delay", estimate: "48h", done: false },
+            { id: "p1-s6", definition: "Ship v1 and share with 3 people", type: "milestone", estimate: "4h", done: false },
+          ],
+        },
+        {
+          id: "plan-2",
+          description: "Learn conversational Spanish",
+          status: "Active",
+          steps: [
+            { id: "p2-s1", definition: "Pick a daily 15-minute slot for practice", type: "decision", estimate: "1h", done: true },
+            { id: "p2-s2", definition: "Choose one main learning resource", type: "decision", estimate: "1h", done: true },
+            { id: "p2-s3", definition: "Complete first 5 lessons", type: "task", estimate: "5h", done: true },
+            { id: "p2-s4", definition: "Book a trial lesson with a tutor", type: "task", estimate: "1h", done: false },
+            { id: "p2-s5", definition: "Have first 30-minute conversation", type: "milestone", estimate: "1h", done: false },
+            { id: "p2-s6", definition: "Review progress and adjust plan", type: "decision", estimate: "1h", done: false },
+          ],
+        },
+        {
+          id: "plan-3",
+          description: "Plan the Q3 team offsite",
+          status: "Completed",
+          steps: [
+            { id: "p3-s1", definition: "Collect date preferences from the team", type: "task", estimate: "1h", done: true },
+            { id: "p3-s2", definition: "Set budget with finance", type: "task", estimate: "2h", done: true },
+            { id: "p3-s3", definition: "Shortlist 3 venues", type: "task", estimate: "3h", done: true },
+            { id: "p3-s4", definition: "Pick the venue and book", type: "milestone", estimate: "1h", done: true },
+            { id: "p3-s5", definition: "Share final agenda", type: "task", estimate: "1h", done: true },
+          ],
+        },
+      ];
+
+      const INITIAL_PLAN_CONVERSATIONS = {
+        "plan-1": [
+          {
+            role: "architect",
+            text: "You are halfway through Launch a personal portfolio site with 3 of 6 steps complete.\n\nThe core decisions and sitemap are locked. Next up is drafting the About page (3h) before the 48h revision delay. What would you like to work through?",
+          },
+        ],
+        "plan-2": [
+          {
+            role: "architect",
+            text: "You have completed the first 3 steps of Learn conversational Spanish, including the initial 5 lessons.\n\nBooking a trial tutor lesson (1h) is the next concrete step toward your first 30-minute conversation. Want to adjust the pace or prepare for that session?",
+          },
+        ],
+        "plan-3": [
+          {
+            role: "architect",
+            text: "Plan the Q3 team offsite is marked Completed with all 5 steps checked off.\n\nIf anything changed after sharing the final agenda, you can reopen a step or ask me to help review follow-up items.",
+          },
+        ],
+      };
+
+      const ANALYTICS_FOLLOWUPS = [
+        "Most of your remaining hours sit in the 48h copy-revision delay on your portfolio plan. Separating active work from wait time keeps your daily workload realistic.",
+        "Your completion rate across active plans is steady. Focusing on the 3h About page draft will unlock the rest of your portfolio sequence.",
+        "You have one completed plan and two active plans. Keeping active plans to two or three prevents context switching.",
+      ];
+
+      const PLAN_FOLLOWUPS = {
+        "plan-1": [
+          "Keep the About page draft to three short paragraphs: what you build, who you have worked with, and how to reach you.",
+          "Using the 48h delay step intentionally prevents over-editing in one sitting. Ship v1 once those three paragraphs read cleanly.",
+        ],
+        "plan-2": [
+          "For your trial tutor lesson, prepare a 2-minute introduction about your work and ask the tutor to correct only major recurring errors.",
+          "Consistency beats session length here. Protect the daily 15-minute slot even on busy days.",
+        ],
+        "plan-3": [
+          "Since all 5 steps are complete, consider capturing a brief post-offsite note on what worked for Q4 planning.",
+        ],
+      };
+
+      const REFINEMENT_TURNS = [
+        "Got it. Before I break this into steps, what is the single concrete outcome that tells you this plan is done?",
+        "Helpful. Are there any fixed deadlines, dependencies, or waiting periods we should account for?",
+        "Understood. I have enough to structure this cleanly. Generating your 5-step action plan now and switching it to Active.",
+      ];
+
+      function parseHours(estimateStr) {
+        if (!estimateStr) return 0;
+        const match = String(estimateStr).match(/(\d+(?:\.\d+)?)/);
+        return match ? parseFloat(match[1]) : 0;
+      }
+
+      function computePlanStatus(plan) {
+        if (plan.status === "DRAFT") return "DRAFT";
+        if (plan.steps.length > 0 && plan.steps.every((s) => s.done)) return "Completed";
+        return "Active";
+      }
+
+      function generateRefinedSteps(description) {
+        const cleanDesc = (description || "this plan").trim();
+        const shortTopic = cleanDesc.length > 48 ? cleanDesc.slice(0, 45) + "..." : cleanDesc;
+        return [
+          { id: "gen-" + Date.now() + "-1", definition: "Define scope and success criteria for: " + shortTopic, type: "decision", estimate: "1h", done: false },
+          { id: "gen-" + Date.now() + "-2", definition: "Gather required materials, references, and constraints", type: "task", estimate: "2h", done: false },
+          { id: "gen-" + Date.now() + "-3", definition: "Complete the first working draft or core execution pass", type: "task", estimate: "3h", done: false },
+          { id: "gen-" + Date.now() + "-4", definition: "Pause 24h before final review with fresh eyes", type: "delay", estimate: "24h", done: false },
+          { id: "gen-" + Date.now() + "-5", definition: "Finalize and deliver completed outcome", type: "milestone", estimate: "2h", done: false },
+        ];
+      }
+
+      function App() {
+        // Core Auth & Navigation State
+        const [isAuthenticated, setIsAuthenticated] = useState(true);
+        const [activeView, setActiveView] = useState("plans"); // "plans" | "settings"
+
+        // Auth View State
+        const [authTab, setAuthTab] = useState("signin"); // "signin" | "signup"
+        const [authEmail, setAuthEmail] = useState("sam@actionsarchitect.app");
+        const [authPassword, setAuthPassword] = useState("actionsarch1");
+        const [authConfirmPassword, setAuthConfirmPassword] = useState("actionsarch1");
+        const [authError, setAuthError] = useState("");
+
+        // User & Plans State
+        const [user, setUser] = useState(INITIAL_USER);
+        const [plans, setPlans] = useState(INITIAL_PLANS);
+        const [focusedPlanId, setFocusedPlanId] = useState("plan-1");
+
+        // Inline Editing State
+        const [isEditingPlanTitle, setIsEditingPlanTitle] = useState(false);
+        const [planTitleDraft, setPlanTitleDraft] = useState("");
+        const [editingStepId, setEditingStepId] = useState(null);
+        const [stepDefinitionDraft, setStepDefinitionDraft] = useState("");
+
+        // Settings State
+        const [settingsName, setSettingsName] = useState(INITIAL_USER.name);
+        const [settingsEmail, setSettingsEmail] = useState(INITIAL_USER.email);
+        const [profileSavedMsg, setProfileSavedMsg] = useState("");
+
+        const [currentPw, setCurrentPw] = useState("");
+        const [newPw, setNewPw] = useState("");
+        const [confirmNewPw, setConfirmNewPw] = useState("");
+        const [pwFeedback, setPwFeedback] = useState({ type: "", text: "" });
+        const [accountDeletedSimulated, setAccountDeletedSimulated] = useState(false);
+
+        // Architect Drawer State
+        const [drawerOpen, setDrawerOpen] = useState(false);
+        const [drawerInput, setDrawerInput] = useState("");
+        const [analyticsMessages, setAnalyticsMessages] = useState([]);
+        const [analyticsTurnIdx, setAnalyticsTurnIdx] = useState(0);
+        const [planConversations, setPlanConversations] = useState(INITIAL_PLAN_CONVERSATIONS);
+        const [refinementState, setRefinementState] = useState({}); // planId -> { turn: number }
+        const [planTurnIdx, setPlanTurnIdx] = useState({}); // planId -> number
+
+        // Modals State
+        const [newPlanModalOpen, setNewPlanModalOpen] = useState(false);
+        const [newPlanText, setNewPlanText] = useState("");
+        const [editStepModal, setEditStepModal] = useState(null); // { planId, step }
+        const [deleteModal, setDeleteModal] = useState(null); // { kind: 'plan'|'step'|'account', planId?, stepId?, title }
+
+        const drawerTextareaRef = useRef(null);
+        const drawerScrollRef = useRef(null);
+
+        // Derived Analytics
+        const analytics = useMemo(() => {
+          let totalSteps = 0;
+          let doneSteps = 0;
+          let totalHours = 0;
+          let doneHours = 0;
+          let completedPlansCount = 0;
+          let completedPlansHours = 0;
+          let notCompletedPlansCount = 0;
+          let notCompletedPlansHours = 0;
+
+          plans.forEach((plan) => {
+            const pSteps = plan.steps.length;
+            const pDone = plan.steps.filter((s) => s.done).length;
+            const pHours = plan.steps.reduce((acc, s) => acc + parseHours(s.estimate), 0);
+            const pDoneHours = plan.steps.reduce((acc, s) => acc + (s.done ? parseHours(s.estimate) : 0), 0);
+
+            totalSteps += pSteps;
+            doneSteps += pDone;
+            totalHours += pHours;
+            doneHours += pDoneHours;
+
+            const status = computePlanStatus(plan);
+            if (status === "Completed") {
+              completedPlansCount += 1;
+              completedPlansHours += pHours;
+            } else {
+              notCompletedPlansCount += 1;
+              notCompletedPlansHours += pHours;
+            }
+          });
+
+          const completionPct = totalSteps > 0 ? Math.round((doneSteps / totalSteps) * 100) : 0;
+          const hoursPct = totalHours > 0 ? Math.round((doneHours / totalHours) * 100) : 0;
+
+          return {
+            totalSteps,
+            doneSteps,
+            completionPct,
+            totalHours,
+            doneHours,
+            hoursPct,
+            allPlansCount: plans.length,
+            completedPlansCount,
+            completedPlansHours,
+            notCompletedPlansCount,
+            notCompletedPlansHours,
+          };
+        }, [plans]);
+
+        const focusedPlan = useMemo(
+          () => plans.find((p) => p.id === focusedPlanId) || null,
+          [plans, focusedPlanId]
+        );
+
+        // Escape key handler: closes open modal first; if none open, closes drawer
+        useEffect(() => {
+          function onKeyDown(e) {
+            if (e.key === "Escape") {
+              if (deleteModal) {
+                setDeleteModal(null);
+              } else if (editStepModal) {
+                setEditStepModal(null);
+              } else if (newPlanModalOpen) {
+                setNewPlanModalOpen(false);
+              } else if (drawerOpen) {
+                closeDrawer();
+              }
+            }
+          }
+          window.addEventListener("keydown", onKeyDown);
+          return () => window.removeEventListener("keydown", onKeyDown);
+        }, [deleteModal, editStepModal, newPlanModalOpen, drawerOpen]);
+
+        // Auto-scroll drawer messages
+        useEffect(() => {
+          if (drawerScrollRef.current) {
+            drawerScrollRef.current.scrollTop = drawerScrollRef.current.scrollHeight;
+          }
+        }, [analyticsMessages, planConversations, drawerOpen, focusedPlanId]);
+
+        function getAnalyticsOpeningMessage() {
+          return {
+            role: "architect",
+            text:
+              "Across " +
+              analytics.allPlansCount +
+              " plans, you have completed " +
+              analytics.doneSteps +
+              " of " +
+              analytics.totalSteps +
+              " steps (" +
+              analytics.completionPct +
+              "%) and " +
+              analytics.doneHours +
+              "h of " +
+              analytics.totalHours +
+              "h (" +
+              analytics.hoursPct +
+              "%).\n\nSelect any plan to review its steps with me, or ask a question about your overall workload.",
+          };
+        }
+
+        function openDrawer() {
+          if (!focusedPlan && analyticsMessages.length === 0) {
+            setAnalyticsMessages([getAnalyticsOpeningMessage()]);
+          }
+          setDrawerOpen(true);
+        }
+
+        function closeDrawer() {
+          setDrawerOpen(false);
+          // Analytics mode is ephemeral and resets on close
+          if (!focusedPlan) {
+            setAnalyticsMessages([]);
+            setAnalyticsTurnIdx(0);
+          }
+        }
+
+        function handleAnalyticsClick() {
+          setFocusedPlanId(null);
+          setIsEditingPlanTitle(false);
+          setEditingStepId(null);
+          setAnalyticsMessages([getAnalyticsOpeningMessage()]);
+          setAnalyticsTurnIdx(0);
+        }
+
+        function handleSelectPlan(planId) {
+          setFocusedPlanId(planId);
+          setIsEditingPlanTitle(false);
+          setEditingStepId(null);
+        }
+
+        function handleToggleStep(planId, stepId) {
+          setPlans((prev) =>
+            prev.map((p) => {
+              if (p.id !== planId) return p;
+              const nextSteps = p.steps.map((s) =>
+                s.id === stepId ? { ...s, done: !s.done } : s
+              );
+              const nextStatus =
+                p.status === "DRAFT"
+                  ? "DRAFT"
+                  : nextSteps.length > 0 && nextSteps.every((s) => s.done)
+                  ? "Completed"
+                  : "Active";
+              return { ...p, steps: nextSteps, status: nextStatus };
+            })
+          );
+        }
+
+        function handleSavePlanTitle() {
+          if (!focusedPlan) return;
+          const trimmed = planTitleDraft.trim();
+          if (trimmed) {
+            setPlans((prev) =>
+              prev.map((p) =>
+                p.id === focusedPlan.id ? { ...p, description: trimmed } : p
+              )
+            );
+          }
+          setIsEditingPlanTitle(false);
+        }
+
+        function handleSaveInlineStep(planId, stepId) {
+          const trimmed = stepDefinitionDraft.trim();
+          if (trimmed) {
+            setPlans((prev) =>
+              prev.map((p) => {
+                if (p.id !== planId) return p;
+                return {
+                  ...p,
+                  steps: p.steps.map((s) =>
+                    s.id === stepId ? { ...s, definition: trimmed } : s
+                  ),
+                };
+              })
+            );
+          }
+          setEditingStepId(null);
+        }
+
+        function handleCreatePlan(e) {
+          e.preventDefault();
+          const trimmed = newPlanText.trim();
+          if (!trimmed) return;
+          const newId = "plan-" + Date.now();
+          const newPlan = {
+            id: newId,
+            description: trimmed,
+            status: "DRAFT",
+            steps: [],
+          };
+          setPlans((prev) => [newPlan, ...prev]);
+          setFocusedPlanId(newId);
+          setRefinementState((prev) => ({ ...prev, [newId]: { turn: 0 } }));
+          setPlanConversations((prev) => ({
+            ...prev,
+            [newId]: [
+              {
+                role: "architect",
+                text:
+                  "You are starting a new plan: " +
+                  trimmed +
+                  ".\n\n" +
+                  REFINEMENT_TURNS[0],
+              },
+            ],
+          }));
+          setNewPlanText("");
+          setNewPlanModalOpen(false);
+          setDrawerOpen(true);
+        }
+
+        function handleSaveEditStepModal(e) {
+          e.preventDefault();
+          if (!editStepModal) return;
+          const { planId, step } = editStepModal;
+          const trimmedDef = step.definition.trim();
+          if (!trimmedDef) return;
+          setPlans((prev) =>
+            prev.map((p) => {
+              if (p.id !== planId) return p;
+              return {
+                ...p,
+                steps: p.steps.map((s) =>
+                  s.id === step.id
+                    ? {
+                        ...s,
+                        definition: trimmedDef,
+                        type: step.type,
+                        estimate: step.estimate.trim() || "1h",
+                      }
+                    : s
+                ),
+              };
+            })
+          );
+          setEditStepModal(null);
+        }
+
+        function handleConfirmDelete() {
+          if (!deleteModal) return;
+          if (deleteModal.kind === "plan") {
+            const targetId = deleteModal.planId;
+            setPlans((prev) => prev.filter((p) => p.id !== targetId));
+            if (focusedPlanId === targetId) {
+              setFocusedPlanId(null);
+            }
+          } else if (deleteModal.kind === "step") {
+            const { planId, stepId } = deleteModal;
+            setPlans((prev) =>
+              prev.map((p) => {
+                if (p.id !== planId) return p;
+                const nextSteps = p.steps.filter((s) => s.id !== stepId);
+                const nextStatus =
+                  p.status === "DRAFT"
+                    ? "DRAFT"
+                    : nextSteps.length > 0 && nextSteps.every((s) => s.done)
+                    ? "Completed"
+                    : "Active";
+                return { ...p, steps: nextSteps, status: nextStatus };
+              })
+            );
+          } else if (deleteModal.kind === "account") {
+            setAccountDeletedSimulated(true);
+          }
+          setDeleteModal(null);
+        }
+
+        function handleDrawerSend(e) {
+          if (e) e.preventDefault();
+          const msg = drawerInput.trim();
+          if (!msg) return;
+          setDrawerInput("");
+          if (drawerTextareaRef.current) {
+            drawerTextareaRef.current.style.height = "auto";
+          }
+
+          if (!focusedPlan) {
+            // Analytics mode
+            const reply =
+              ANALYTICS_FOLLOWUPS[analyticsTurnIdx % ANALYTICS_FOLLOWUPS.length];
+            setAnalyticsMessages((prev) => [
+              ...prev,
+              { role: "you", text: msg },
+              { role: "architect", text: reply },
+            ]);
+            setAnalyticsTurnIdx((i) => i + 1);
+            return;
+          }
+
+          const pid = focusedPlan.id;
+          if (focusedPlan.status === "DRAFT") {
+            const currentTurn = (refinementState[pid] && refinementState[pid].turn) || 0;
+            const nextTurn = currentTurn + 1;
+            if (nextTurn < 3) {
+              const reply = REFINEMENT_TURNS[nextTurn];
+              setPlanConversations((prev) => ({
+                ...prev,
+                [pid]: [
+                  ...(prev[pid] || []),
+                  { role: "you", text: msg },
+                  { role: "architect", text: reply },
+                ],
+              }));
+              setRefinementState((prev) => ({ ...prev, [pid]: { turn: nextTurn } }));
+            } else {
+              // 3rd user reply converts DRAFT plan to Active with 5 generated steps and switches to Discussion
+              const generated = generateRefinedSteps(focusedPlan.description);
+              setPlans((prev) =>
+                prev.map((p) =>
+                  p.id === pid ? { ...p, status: "Active", steps: generated } : p
+                )
+              );
+              setPlanConversations((prev) => ({
+                ...prev,
+                [pid]: [
+                  ...(prev[pid] || []),
+                  { role: "you", text: msg },
+                  {
+                    role: "architect",
+                    text:
+                      "I have converted this plan to Active and structured 5 steps for you.\n\nYou can check off steps, edit estimates inline, or continue discussing any step here.",
+                  },
+                ],
+              }));
+            }
+            return;
+          }
+
+          // Discussion mode
+          const list = PLAN_FOLLOWUPS[pid] || [
+            "Focus on the next unchecked step in this plan and keep the scope small enough to finish in one sitting.",
+            "If a step feels blocked, split the decision from the execution so you can move forward cleanly.",
+          ];
+          const idx = planTurnIdx[pid] || 0;
+          const reply = list[idx % list.length];
+          setPlanConversations((prev) => ({
+            ...prev,
+            [pid]: [
+              ...(prev[pid] || []),
+              { role: "you", text: msg },
+              { role: "architect", text: reply },
+            ],
+          }));
+          setPlanTurnIdx((prev) => ({ ...prev, [pid]: idx + 1 }));
+        }
+
+        function handleAuthSubmit(e) {
+          e.preventDefault();
+          if (authTab === "signup" && authPassword !== authConfirmPassword) {
+            setAuthError("Passwords do not match.");
+            return;
+          }
+          setAuthError("");
+          setIsAuthenticated(true);
+          setActiveView("plans");
+        }
+
+        function handleSaveProfile(e) {
+          e.preventDefault();
+          setUser({
+            name: settingsName.trim() || "Sam Rivera",
+            email: settingsEmail.trim() || "sam@actionsarchitect.app",
+          });
+          setProfileSavedMsg("Profile changes saved.");
+        }
+
+        function handleUpdatePassword(e) {
+          e.preventDefault();
+          if (!currentPw.trim() || !newPw.trim() || !confirmNewPw.trim()) {
+            setPwFeedback({ type: "error", text: "All password fields are required." });
+            return;
+          }
+          if (newPw !== confirmNewPw) {
+            setPwFeedback({ type: "error", text: "New passwords do not match." });
+            return;
+          }
+          setPwFeedback({ type: "success", text: "Password updated." });
+          setCurrentPw("");
+          setNewPw("");
+          setConfirmNewPw("");
+        }
+
+        // Helper for step type tag styling
+        function getStepTagClasses(type) {
+          const base = "inline-flex items-center px-[6px] py-[2px] rounded-control font-label text-label uppercase border text-[11px] leading-[1.4]";
+          switch (type) {
+            case "delay":
+              return base + " border-dashed border-border-default text-text-secondary";
+            case "milestone":
+              return base + " border-solid border-accent-base text-text-primary";
+            case "decision":
+              return base + " border-solid border-text-primary text-text-primary";
+            case "task":
+            default:
+              return base + " border-solid border-border-default text-text-secondary";
+          }
+        }
+
+        // VIEW 1 — AUTH
+        if (!isAuthenticated) {
+          return h("div", { className: "min-h-screen bg-bg-canvas flex flex-col items-center justify-center px-s-16 py-s-32" },
+            h("div", { className: "w-full max-w-[380px]" },
+              h("h1", { className: "font-display text-display text-text-primary text-center mb-s-24" }, "Actions Architect"),
+              h("div", { className: "bg-bg-surface border border-border-subtle rounded-card p-s-32" },
+                // Tabs
+                h("div", { className: "flex border-b border-border-subtle mb-s-24" },
+                  h("button", {
+                    type: "button",
+                    onClick: () => { setAuthTab("signin"); setAuthError(""); },
+                    className:
+                      "pb-s-12 mr-s-24 text-body-medium font-body cursor-pointer border-b " +
+                      (authTab === "signin"
+                        ? "text-text-primary border-text-primary -mb-px"
+                        : "text-text-tertiary border-transparent hover:text-text-secondary"),
+                  }, "Sign in"),
+                  h("button", {
+                    type: "button",
+                    onClick: () => { setAuthTab("signup"); setAuthError(""); },
+                    className:
+                      "pb-s-12 text-body-medium font-body cursor-pointer border-b " +
+                      (authTab === "signup"
+                        ? "text-text-primary border-text-primary -mb-px"
+                        : "text-text-tertiary border-transparent hover:text-text-secondary"),
+                  }, "Sign up")
+                ),
+                h("form", { onSubmit: handleAuthSubmit, className: "flex flex-col gap-s-16" },
+                  h("div", { className: "flex flex-col gap-s-8" },
+                    h("label", { htmlFor: "auth-email", className: "font-label text-label uppercase text-text-secondary" }, "Email"),
+                    h("input", {
+                      id: "auth-email",
+                      type: "email",
+                      value: authEmail,
+                      onChange: (e) => setAuthEmail(e.target.value),
+                      className: "h-s-40 bg-bg-surface border border-border-default rounded-control px-[14px] text-body text-text-primary focus:border-text-primary focus:outline-none",
+                    })
+                  ),
+                  h("div", { className: "flex flex-col gap-s-8" },
+                    h("label", { htmlFor: "auth-password", className: "font-label text-label uppercase text-text-secondary" }, "Password"),
+                    h("input", {
+                      id: "auth-password",
+                      type: "password",
+                      value: authPassword,
+                      onChange: (e) => { setAuthPassword(e.target.value); setAuthError(""); },
+                      className: "h-s-40 bg-bg-surface border border-border-default rounded-control px-[14px] text-body text-text-primary focus:border-text-primary focus:outline-none",
+                    })
+                  ),
+                  authTab === "signup" && h("div", { className: "flex flex-col gap-s-8" },
+                    h("label", { htmlFor: "auth-confirm", className: "font-label text-label uppercase text-text-secondary" }, "Confirm password"),
+                    h("input", {
+                      id: "auth-confirm",
+                      type: "password",
+                      value: authConfirmPassword,
+                      onChange: (e) => { setAuthConfirmPassword(e.target.value); setAuthError(""); },
+                      className: "h-s-40 bg-bg-surface border border-border-default rounded-control px-[14px] text-body text-text-primary focus:border-text-primary focus:outline-none",
+                    })
+                  ),
+                  authError && h("p", { className: "text-body-sm text-danger-text" }, authError),
+                  h("button", {
+                    type: "submit",
+                    className: "w-full h-s-40 mt-s-8 bg-accent-base hover:bg-accent-hover active:bg-accent-active text-text-primary text-body-medium font-body rounded-control cursor-pointer",
+                  }, authTab === "signin" ? "Sign in" : "Sign up")
+                )
+              )
+            )
+          );
+        }
+
+        // Drawer mode & messages
+        const drawerSubtitle = !focusedPlan
+          ? "Analytics"
+          : focusedPlan.status === "DRAFT"
+          ? "Refining your plan"
+          : focusedPlan.description;
+
+        const activeMessages = !focusedPlan
+          ? analyticsMessages
+          : planConversations[focusedPlan.id] || [];
+
+        // VIEW 2 — MAIN APP
+        return h("div", { className: "min-h-screen flex flex-col bg-bg-canvas text-text-primary" },
+          // HEADER (64px height)
+          h("header", { className: "h-s-64 bg-bg-surface border-b border-border-subtle sticky top-0 z-20" },
+            h("div", { className: "max-w-[1200px] mx-auto h-full px-s-16 sm:px-s-32 flex items-center justify-between gap-s-8" },
+              h("button", {
+                type: "button",
+                onClick: () => setActiveView("plans"),
+                className: "font-wordmark text-wordmark text-text-primary whitespace-nowrap cursor-pointer bg-transparent border-0 p-0",
+              }, "Actions Architect"),
+              h("div", { className: "flex items-center gap-s-4 sm:gap-s-8" },
+                h("button", {
+                  type: "button",
+                  onClick: openDrawer,
+                  className: "h-[36px] px-s-8 sm:px-s-16 bg-accent-base hover:bg-accent-hover active:bg-accent-active text-text-primary text-body-sm-medium sm:text-body-medium font-body rounded-control whitespace-nowrap cursor-pointer",
+                }, "Architect"),
+                h("button", {
+                  type: "button",
+                  onClick: () => setActiveView(activeView === "settings" ? "plans" : "settings"),
+                  className:
+                    "h-[36px] px-s-8 sm:px-s-16 border border-border-subtle rounded-control text-body-sm-medium sm:text-body-medium font-body whitespace-nowrap cursor-pointer " +
+                    (activeView === "settings"
+                      ? "bg-bg-subtle text-text-primary"
+                      : "bg-transparent text-text-secondary hover:bg-bg-subtle"),
+                }, "Settings"),
+                h("button", {
+                  type: "button",
+                  onClick: () => {
+                    setDrawerOpen(false);
+                    setIsAuthenticated(false);
+                  },
+                  className: "h-[36px] px-s-8 sm:px-s-16 bg-transparent hover:bg-bg-subtle border border-border-subtle text-text-secondary text-body-sm-medium sm:text-body-medium font-body rounded-control whitespace-nowrap cursor-pointer",
+                }, "Sign out")
+              )
+            )
+          ),
+
+          // MAIN CONTENT
+          h("main", { className: "flex-1 w-full max-w-[1200px] mx-auto px-s-16 sm:px-s-32" },
+            activeView === "plans"
+              ? h(Fragment, null,
+                  // ANALYTICS SECTION
+                  h("section", {
+                    onClick: handleAnalyticsClick,
+                    className: "py-s-32 border-b border-border-subtle cursor-pointer",
+                    "aria-label": "Plan analytics summary",
+                  },
+                    // Row 1 — 2-column grid
+                    h("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-s-16" },
+                      h("div", { className: "bg-bg-surface border border-border-subtle rounded-card p-s-20 flex flex-col gap-s-8" },
+                        h("span", { className: "font-label text-label uppercase text-text-tertiary" }, "COMPLETION"),
+                        h("span", { className: "font-stat text-stat-big text-text-primary tabular-nums" }, analytics.completionPct + "%"),
+                        h("span", { className: "text-body-sm text-text-secondary tabular-nums" }, analytics.doneSteps + " / " + analytics.totalSteps + " steps")
+                      ),
+                      h("div", { className: "bg-bg-surface border border-border-subtle rounded-card p-s-20 flex flex-col gap-s-8" },
+                        h("span", { className: "font-label text-label uppercase text-text-tertiary" }, "HOURS"),
+                        h("span", { className: "font-stat text-stat-big text-text-primary tabular-nums" }, analytics.hoursPct + "%"),
+                        h("span", { className: "text-body-sm text-text-secondary tabular-nums" }, analytics.doneHours + "h / " + analytics.totalHours + "h")
+                      )
+                    ),
+                    // Row 2 — 3-column grid
+                    h("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-s-16 mt-s-16" },
+                      h("div", { className: "bg-bg-surface border border-border-subtle rounded-card p-s-20 flex flex-col gap-s-8" },
+                        h("span", { className: "font-label text-label uppercase text-text-tertiary" }, "ALL"),
+                        h("div", { className: "flex items-baseline gap-s-8 flex-wrap" },
+                          h("span", { className: "font-stat text-stat-medium text-text-primary tabular-nums" }, String(analytics.allPlansCount)),
+                          h("span", { className: "text-body-sm text-text-secondary" }, (analytics.allPlansCount === 1 ? "plan" : "plans") + " / "),
+                          h("span", { className: "font-stat text-stat-medium text-text-primary tabular-nums" }, String(analytics.totalHours)),
+                          h("span", { className: "text-body-sm text-text-secondary" }, analytics.totalHours === 1 ? "hour" : "hours")
+                        )
+                      ),
+                      h("div", { className: "bg-bg-surface border border-border-subtle rounded-card p-s-20 flex flex-col gap-s-8" },
+                        h("span", { className: "font-label text-label uppercase text-text-tertiary" }, "COMPLETED"),
+                        h("div", { className: "flex items-baseline gap-s-8 flex-wrap" },
+                          h("span", { className: "font-stat text-stat-medium text-text-primary tabular-nums" }, String(analytics.completedPlansCount)),
+                          h("span", { className: "text-body-sm text-text-secondary" }, (analytics.completedPlansCount === 1 ? "plan" : "plans") + " / "),
+                          h("span", { className: "font-stat text-stat-medium text-text-primary tabular-nums" }, String(analytics.completedPlansHours)),
+                          h("span", { className: "text-body-sm text-text-secondary" }, analytics.completedPlansHours === 1 ? "hour" : "hours")
+                        )
+                      ),
+                      h("div", { className: "bg-bg-surface border border-border-subtle rounded-card p-s-20 flex flex-col gap-s-8" },
+                        h("span", { className: "font-label text-label uppercase text-text-tertiary" }, "NOT COMPLETED"),
+                        h("div", { className: "flex items-baseline gap-s-8 flex-wrap" },
+                          h("span", { className: "font-stat text-stat-medium text-text-primary tabular-nums" }, String(analytics.notCompletedPlansCount)),
+                          h("span", { className: "text-body-sm text-text-secondary" }, (analytics.notCompletedPlansCount === 1 ? "plan" : "plans") + " / "),
+                          h("span", { className: "font-stat text-stat-medium text-text-primary tabular-nums" }, String(analytics.notCompletedPlansHours)),
+                          h("span", { className: "text-body-sm text-text-secondary" }, analytics.notCompletedPlansHours === 1 ? "hour" : "hours")
+                        )
+                      )
+                    )
+                  ),
+
+                  // PLAN MASTER-DETAIL
+                  h("section", { className: "py-s-32" },
+                    h("div", { className: "grid grid-cols-1 min-[960px]:grid-cols-[320px_1fr] gap-s-24 items-start" },
+                      // MASTER COLUMN (320px)
+                      h("div", { className: "w-full" },
+                        h("div", { className: "flex items-center justify-between" },
+                          h("span", { className: "font-label text-label uppercase text-text-tertiary" }, "PLANS"),
+                          h("button", {
+                            type: "button",
+                            onClick: () => setNewPlanModalOpen(true),
+                            className: "h-s-32 px-s-12 bg-accent-base hover:bg-accent-hover active:bg-accent-active text-text-primary text-body-sm-medium font-body rounded-control inline-flex items-center gap-[6px] cursor-pointer",
+                          },
+                            h(Icon, { name: "Plus", size: 14 }),
+                            h("span", null, "New Plan")
+                          )
+                        ),
+                        plans.length === 0
+                          ? h("div", { className: "mt-s-12 border border-dashed border-border-subtle rounded-card p-s-16 text-body-sm text-text-tertiary" },
+                              "No plans yet. Start one with New Plan."
+                            )
+                          : h("div", { className: "mt-s-12 bg-bg-surface border border-border-subtle rounded-card overflow-hidden" },
+                              plans.map((plan, idx) => {
+                                const isFocused = plan.id === focusedPlanId;
+                                const isLast = idx === plans.length - 1;
+                                const status = computePlanStatus(plan);
+                                return h("button", {
+                                  key: plan.id,
+                                  type: "button",
+                                  onClick: () => handleSelectPlan(plan.id),
+                                  className:
+                                    "w-full min-h-[48px] px-s-12 py-s-12 flex items-center justify-between gap-s-12 text-left cursor-pointer " +
+                                    (!isLast ? "border-b border-border-subtle " : "") +
+                                    (isFocused ? "plan-row-focused" : "bg-bg-surface hover:bg-bg-subtle"),
+                                },
+                                  h("div", { className: "flex items-center gap-s-8 min-w-0 flex-1" },
+                                    h("span", { className: "text-body text-text-primary truncate" }, plan.description),
+                                    status === "DRAFT" && h("span", {
+                                      className: "shrink-0 px-[6px] py-[2px] border border-border-subtle rounded-control font-label uppercase text-[10px] leading-[1.4] tracking-[0.06em] text-text-secondary bg-bg-surface",
+                                    }, "DRAFT")
+                                  ),
+                                  h("span", { className: "shrink-0 text-caption text-text-tertiary tabular-nums" },
+                                    plan.steps.length + (plan.steps.length === 1 ? " step" : " steps")
+                                  )
+                                );
+                              })
+                            )
+                      ),
+
+                      // DETAIL COLUMN
+                      h("div", { className: "w-full min-w-0" },
+                        !focusedPlan
+                          ? h("div", { className: "min-h-[400px] bg-bg-surface border border-border-subtle rounded-card p-s-24 flex items-center justify-center" },
+                              h("p", { className: "text-body text-text-tertiary text-center" }, "Select a plan to see its steps, or start a new one.")
+                            )
+                          : h("div", { className: "bg-bg-surface border border-border-subtle rounded-card p-s-24" },
+                              // Plan Header
+                              h("div", { className: "flex items-start justify-between gap-s-16 pb-s-20 border-b border-border-subtle" },
+                                h("div", { className: "min-w-0 flex-1" },
+                                  isEditingPlanTitle
+                                    ? h("input", {
+                                        type: "text",
+                                        autoFocus: true,
+                                        value: planTitleDraft,
+                                        onChange: (e) => setPlanTitleDraft(e.target.value),
+                                        onBlur: handleSavePlanTitle,
+                                        onKeyDown: (e) => {
+                                          if (e.key === "Enter") handleSavePlanTitle();
+                                          if (e.key === "Escape") setIsEditingPlanTitle(false);
+                                        },
+                                        className: "w-full font-title text-plan-title text-text-primary bg-bg-surface border border-text-primary rounded-control px-s-8 py-s-4 focus:outline-none",
+                                      })
+                                    : h("h2", { className: "font-title text-plan-title text-text-primary" }, focusedPlan.description),
+                                  h("p", { className: "mt-s-4 text-body-sm text-text-secondary tabular-nums" },
+                                    focusedPlan.steps.length +
+                                    (focusedPlan.steps.length === 1 ? " step" : " steps") +
+                                    " · " +
+                                    focusedPlan.steps.filter((s) => s.done).length +
+                                    " done · " +
+                                    computePlanStatus(focusedPlan)
+                                  )
+                                ),
+                                h("div", { className: "flex items-center gap-s-8 shrink-0" },
+                                  h("button", {
+                                    type: "button",
+                                    "aria-label": "Edit plan title",
+                                    onClick: () => {
+                                      setPlanTitleDraft(focusedPlan.description);
+                                      setIsEditingPlanTitle(true);
+                                    },
+                                    className: "w-s-32 h-s-32 bg-bg-surface hover:bg-bg-subtle border border-border-subtle rounded-control flex items-center justify-center text-text-secondary cursor-pointer",
+                                  }, h(Icon, { name: "Pencil", size: 14 })),
+                                  h("button", {
+                                    type: "button",
+                                    "aria-label": "Delete plan",
+                                    onClick: () =>
+                                      setDeleteModal({
+                                        kind: "plan",
+                                        planId: focusedPlan.id,
+                                        title: "Delete plan?",
+                                      }),
+                                    className: "w-s-32 h-s-32 bg-bg-surface hover:bg-bg-subtle border border-border-subtle rounded-control flex items-center justify-center text-text-secondary hover:text-danger-text cursor-pointer",
+                                  }, h(Icon, { name: "Trash2", size: 14 }))
+                                )
+                              ),
+
+                              // Steps List
+                              focusedPlan.steps.length === 0
+                                ? h("div", { className: "py-s-32 text-body-sm text-text-tertiary" },
+                                    focusedPlan.status === "DRAFT"
+                                      ? "This plan is a draft. Continue in the Architect drawer to structure its steps."
+                                      : "No steps in this plan yet."
+                                  )
+                                : h("div", { className: "divide-y divide-border-subtle" },
+                                    focusedPlan.steps.map((step, index) => {
+                                      const stepNum = String(index + 1).padStart(2, "0");
+                                      const isInlineEditing = editingStepId === step.id;
+                                      return h("div", {
+                                        key: step.id,
+                                        className: "group py-s-16 grid grid-cols-[20px_auto_1fr] sm:grid-cols-[20px_auto_1fr_auto_auto_auto] gap-x-s-12 gap-y-s-8 items-start sm:items-center",
+                                      },
+                                        // 1. Custom 16x16 checkbox
+                                        h("button", {
+                                          type: "button",
+                                          role: "checkbox",
+                                          "aria-checked": step.done,
+                                          "aria-label": "Mark step " + stepNum + " as " + (step.done ? "not done" : "done"),
+                                          onClick: () => handleToggleStep(focusedPlan.id, step.id),
+                                          className:
+                                            "w-s-16 h-s-16 mt-[3px] sm:mt-0 rounded-card border flex items-center justify-center cursor-pointer " +
+                                            (step.done
+                                              ? "bg-accent-base border-accent-base text-text-primary"
+                                              : "bg-bg-surface border-border-default hover:border-text-primary"),
+                                        }, step.done && h(Icon, { name: "Check", size: 12 })),
+
+                                        // 2. Step number
+                                        h("span", { className: "font-stat text-stat-small text-text-tertiary tabular-nums mt-[1px] sm:mt-0" }, stepNum),
+
+                                        // 3. Definition (click to inline edit)
+                                        isInlineEditing
+                                          ? h("textarea", {
+                                              rows: 2,
+                                              autoFocus: true,
+                                              value: stepDefinitionDraft,
+                                              onChange: (e) => setStepDefinitionDraft(e.target.value),
+                                              onBlur: () => handleSaveInlineStep(focusedPlan.id, step.id),
+                                              onKeyDown: (e) => {
+                                                if (e.key === "Enter" && !e.shiftKey) {
+                                                  e.preventDefault();
+                                                  handleSaveInlineStep(focusedPlan.id, step.id);
+                                                }
+                                                if (e.key === "Escape") setEditingStepId(null);
+                                              },
+                                              className: "w-full text-body text-text-primary bg-bg-surface border border-text-primary rounded-control px-s-8 py-s-4 resize-none focus:outline-none",
+                                            })
+                                          : h("button", {
+                                              type: "button",
+                                              onClick: () => {
+                                                setEditingStepId(step.id);
+                                                setStepDefinitionDraft(step.definition);
+                                              },
+                                              className:
+                                                "text-left text-body bg-transparent border-0 p-0 cursor-text " +
+                                                (step.done ? "line-through text-text-tertiary" : "text-text-primary"),
+                                            }, step.definition),
+
+                                        // 4, 5, 6: Mobile wrapper or Desktop columns
+                                        // Desktop columns (sm:contents)
+                                        h("div", { className: "col-start-3 sm:contents flex items-center flex-wrap gap-s-12" },
+                                          h("span", { className: getStepTagClasses(step.type) }, step.type),
+                                          h("span", { className: "text-body-sm text-text-tertiary tabular-nums" }, step.estimate),
+                                          h("div", { className: "flex items-center gap-s-4 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 ml-auto sm:ml-0" },
+                                            h("button", {
+                                              type: "button",
+                                              "aria-label": "Edit step",
+                                              onClick: () =>
+                                                setEditStepModal({
+                                                  planId: focusedPlan.id,
+                                                  step: { ...step },
+                                                }),
+                                              className: "w-s-24 h-s-24 bg-bg-surface hover:bg-bg-subtle border border-border-subtle rounded-control flex items-center justify-center text-text-secondary cursor-pointer",
+                                            }, h(Icon, { name: "Pencil", size: 12 })),
+                                            h("button", {
+                                              type: "button",
+                                              "aria-label": "Delete step",
+                                              onClick: () =>
+                                                setDeleteModal({
+                                                  kind: "step",
+                                                  planId: focusedPlan.id,
+                                                  stepId: step.id,
+                                                  title: "Delete step?",
+                                                }),
+                                              className: "w-s-24 h-s-24 bg-bg-surface hover:bg-bg-subtle border border-border-subtle rounded-control flex items-center justify-center text-text-secondary hover:text-danger-text cursor-pointer",
+                                            }, h(Icon, { name: "Trash2", size: 12 }))
+                                          )
+                                        )
+                                      );
+                                    })
+                                  )
+                            )
+                      )
+                    )
+                  )
+                )
+              : // SUB-VIEW 2B — USER PROFILE SETTINGS
+                h("section", { className: "py-s-32 max-w-[680px] flex flex-col gap-s-24" },
+                  // Header block
+                  h("div", { className: "flex flex-col items-start gap-s-8" },
+                    h("button", {
+                      type: "button",
+                      onClick: () => setActiveView("plans"),
+                      className: "text-body-sm text-text-secondary hover:text-text-primary bg-transparent border-0 p-0 cursor-pointer",
+                    }, "Back to plans"),
+                    h("h1", { className: "font-display text-display text-text-primary" }, "User profile settings"),
+                    h("p", { className: "text-body-sm text-text-secondary" }, "Manage your account details and password.")
+                  ),
+
+                  // Account card
+                  h("form", {
+                    onSubmit: handleSaveProfile,
+                    className: "bg-bg-surface border border-border-subtle rounded-card p-s-24 flex flex-col gap-s-20",
+                  },
+                    h("span", { className: "font-label text-label uppercase text-text-tertiary" }, "ACCOUNT"),
+                    h("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-s-16" },
+                      h("div", { className: "flex flex-col gap-s-8" },
+                        h("label", { htmlFor: "settings-name", className: "font-label text-label uppercase text-text-secondary" }, "FULL NAME"),
+                        h("input", {
+                          id: "settings-name",
+                          type: "text",
+                          value: settingsName,
+                          onChange: (e) => { setSettingsName(e.target.value); setProfileSavedMsg(""); },
+                          className: "h-s-40 bg-bg-surface border border-border-default rounded-control px-[14px] text-body text-text-primary focus:border-text-primary focus:outline-none",
+                        })
+                      ),
+                      h("div", { className: "flex flex-col gap-s-8" },
+                        h("label", { htmlFor: "settings-email", className: "font-label text-label uppercase text-text-secondary" }, "EMAIL ADDRESS"),
+                        h("input", {
+                          id: "settings-email",
+                          type: "email",
+                          value: settingsEmail,
+                          onChange: (e) => { setSettingsEmail(e.target.value); setProfileSavedMsg(""); },
+                          className: "h-s-40 bg-bg-surface border border-border-default rounded-control px-[14px] text-body text-text-primary focus:border-text-primary focus:outline-none",
+                        })
+                      )
+                    ),
+                    h("div", { className: "flex items-center justify-between gap-s-16 pt-s-4" },
+                      h("span", { className: "text-body-sm text-text-secondary" }, profileSavedMsg),
+                      h("button", {
+                        type: "submit",
+                        className: "h-[36px] px-s-16 bg-accent-base hover:bg-accent-hover active:bg-accent-active text-text-primary text-body-medium font-body rounded-control cursor-pointer",
+                      }, "Save changes")
+                    )
+                  ),
+
+                  // Password card
+                  h("form", {
+                    onSubmit: handleUpdatePassword,
+                    className: "bg-bg-surface border border-border-subtle rounded-card p-s-24 flex flex-col gap-s-20",
+                  },
+                    h("span", { className: "font-label text-label uppercase text-text-tertiary" }, "PASSWORD"),
+                    h("div", { className: "flex flex-col gap-s-16" },
+                      h("div", { className: "flex flex-col gap-s-8" },
+                        h("label", { htmlFor: "settings-current-pw", className: "font-label text-label uppercase text-text-secondary" }, "CURRENT PASSWORD"),
+                        h("input", {
+                          id: "settings-current-pw",
+                          type: "password",
+                          value: currentPw,
+                          onChange: (e) => { setCurrentPw(e.target.value); setPwFeedback({ type: "", text: "" }); },
+                          className: "h-s-40 bg-bg-surface border border-border-default rounded-control px-[14px] text-body text-text-primary focus:border-text-primary focus:outline-none",
+                        })
+                      ),
+                      h("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-s-16" },
+                        h("div", { className: "flex flex-col gap-s-8" },
+                          h("label", { htmlFor: "settings-new-pw", className: "font-label text-label uppercase text-text-secondary" }, "NEW PASSWORD"),
+                          h("input", {
+                            id: "settings-new-pw",
+                            type: "password",
+                            value: newPw,
+                            onChange: (e) => { setNewPw(e.target.value); setPwFeedback({ type: "", text: "" }); },
+                            className: "h-s-40 bg-bg-surface border border-border-default rounded-control px-[14px] text-body text-text-primary focus:border-text-primary focus:outline-none",
+                          })
+                        ),
+                        h("div", { className: "flex flex-col gap-s-8" },
+                          h("label", { htmlFor: "settings-confirm-pw", className: "font-label text-label uppercase text-text-secondary" }, "CONFIRM NEW PASSWORD"),
+                          h("input", {
+                            id: "settings-confirm-pw",
+                            type: "password",
+                            value: confirmNewPw,
+                            onChange: (e) => { setConfirmNewPw(e.target.value); setPwFeedback({ type: "", text: "" }); },
+                            className: "h-s-40 bg-bg-surface border border-border-default rounded-control px-[14px] text-body text-text-primary focus:border-text-primary focus:outline-none",
+                          })
+                        )
+                      )
+                    ),
+                    h("div", { className: "flex items-center justify-between gap-s-16 pt-s-4" },
+                      h("span", {
+                        className:
+                          "text-body-sm " +
+                          (pwFeedback.type === "error" ? "text-danger-text" : "text-text-secondary"),
+                      }, pwFeedback.text),
+                      h("button", {
+                        type: "submit",
+                        className: "h-[36px] px-s-16 bg-accent-base hover:bg-accent-hover active:bg-accent-active text-text-primary text-body-medium font-body rounded-control cursor-pointer",
+                      }, "Update password")
+                    )
+                  ),
+
+                  // Delete Account card
+                  h("div", { className: "bg-bg-surface border border-border-subtle rounded-card p-s-24 flex flex-col gap-s-16" },
+                    h("span", { className: "font-label text-label uppercase text-text-tertiary" }, "DELETE ACCOUNT"),
+                    h("div", { className: "flex flex-col sm:flex-row sm:items-center justify-between gap-s-16" },
+                      h("p", { className: "text-body-sm text-text-secondary" },
+                        accountDeletedSimulated
+                          ? "Account deletion confirmed (simulated in frontend state)."
+                          : "Permanently remove your account and all action plans. This can't be undone."
+                      ),
+                      h("button", {
+                        type: "button",
+                        onClick: () => setDeleteModal({ kind: "account", title: "Delete account?" }),
+                        className: "h-[36px] px-s-16 bg-bg-surface hover:bg-bg-subtle border border-danger-border text-danger-text text-body-medium font-body rounded-control whitespace-nowrap shrink-0 cursor-pointer",
+                      }, "Delete account")
+                    )
+                  )
+                )
+          ),
+
+          // FOOTER (64px height)
+          h("footer", { className: "h-s-64 bg-bg-surface border-t border-border-subtle px-s-32 flex items-center justify-center" },
+            h("p", { className: "text-caption text-text-tertiary text-center" }, "© 2026 Actions Architect. All rights reserved.")
+          ),
+
+          // ARCHITECT DRAWER
+          h("div", {
+            className: "fixed inset-0 z-40 " + (drawerOpen ? "pointer-events-auto" : "pointer-events-none"),
+            "aria-hidden": !drawerOpen,
+          },
+            // Backdrop
+            h("div", {
+              onClick: closeDrawer,
+              style: { backgroundColor: "rgba(26, 24, 20, 0.12)" },
+              className: "drawer-backdrop fixed inset-0 " + (drawerOpen ? "opacity-100" : "opacity-0"),
+            }),
+            // Panel
+            h("aside", {
+              role: "dialog",
+              "aria-label": "Architect assistant",
+              className:
+                "drawer-panel fixed top-0 right-0 bottom-0 w-full sm:w-[420px] bg-bg-surface border-l border-border-subtle rounded-none shadow-aa-md flex flex-col " +
+                (drawerOpen ? "translate-x-0" : "translate-x-full"),
+            },
+              // Drawer Header (56px)
+              h("div", { className: "h-[56px] px-s-20 border-b border-border-subtle flex items-center justify-between gap-s-12 shrink-0" },
+                h("div", { className: "flex items-baseline gap-s-12 min-w-0" },
+                  h("span", { className: "font-display text-drawer-title text-text-primary shrink-0" }, "Architect"),
+                  h("span", { className: "text-body-sm text-text-tertiary truncate" }, drawerSubtitle)
+                ),
+                h("button", {
+                  type: "button",
+                  "aria-label": "Close Architect drawer",
+                  onClick: closeDrawer,
+                  className: "w-s-32 h-s-32 bg-transparent hover:bg-bg-subtle rounded-control flex items-center justify-center text-text-secondary cursor-pointer shrink-0",
+                }, h(Icon, { name: "X", size: 16 }))
+              ),
+
+              // Messages
+              h("div", { ref: drawerScrollRef, className: "flex-1 overflow-y-auto p-s-20 flex flex-col gap-s-16 bg-bg-canvas" },
+                activeMessages.map((m, idx) =>
+                  h("div", {
+                    key: idx,
+                    className:
+                      "border border-border-subtle rounded-card p-s-16 flex flex-col gap-s-8 " +
+                      (m.role === "architect" ? "bg-bg-surface" : "bg-bg-subtle"),
+                  },
+                    h("span", { className: "font-label uppercase text-[10px] leading-[1.4] tracking-[0.06em] text-text-tertiary" },
+                      m.role === "architect" ? "ARCHITECT" : "YOU"
+                    ),
+                    h("p", { className: "text-body text-text-primary whitespace-pre-wrap" }, m.text)
+                  )
+                )
+              ),
+
+              // Bottom Input
+              h("form", {
+                onSubmit: handleDrawerSend,
+                className: "p-s-16 bg-bg-surface border-t border-border-subtle shrink-0",
+              },
+                h("div", { className: "flex items-end gap-s-8 border-b border-border-default focus-within:border-text-primary pb-s-8" },
+                  h("textarea", {
+                    ref: drawerTextareaRef,
+                    rows: 1,
+                    value: drawerInput,
+                    placeholder: "Ask Architect…",
+                    onChange: (e) => {
+                      setDrawerInput(e.target.value);
+                      e.target.style.height = "auto";
+                      e.target.style.height = Math.min(e.target.scrollHeight, 120) + "px";
+                    },
+                    onKeyDown: (e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        handleDrawerSend();
+                      }
+                    },
+                    className: "no-focus-outline flex-1 bg-transparent border-0 p-0 text-body text-text-primary placeholder:text-text-tertiary resize-none max-h-[120px] focus:ring-0 focus:outline-none",
+                  }),
+                  h("button", {
+                    type: "submit",
+                    "aria-label": "Send message",
+                    className: "w-s-32 h-s-32 bg-accent-base hover:bg-accent-hover active:bg-accent-active text-text-primary rounded-control flex items-center justify-center shrink-0 cursor-pointer",
+                  }, h(Icon, { name: "Send", size: 14 }))
+                )
+              )
+            )
+          ),
+
+          // MODAL 1: NEW PLAN (560px)
+          newPlanModalOpen && h("div", {
+            className: "fixed inset-0 z-50 flex items-center justify-center p-s-16",
+            style: { backgroundColor: "rgba(26, 24, 20, 0.24)" },
+            onClick: (e) => { if (e.target === e.currentTarget) setNewPlanModalOpen(false); },
+          },
+            h("div", {
+              role: "dialog",
+              "aria-label": "New Plan",
+              className: "w-full max-w-[560px] bg-bg-surface border border-border-subtle rounded-modal shadow-aa-md p-s-24 flex flex-col gap-s-20",
+            },
+              h("div", { className: "flex items-center justify-between" },
+                h("h2", { className: "font-title text-modal-title text-text-primary" }, "What are you planning?"),
+                h("button", {
+                  type: "button",
+                  "aria-label": "Close modal",
+                  onClick: () => setNewPlanModalOpen(false),
+                  className: "w-s-24 h-s-24 bg-transparent hover:bg-bg-subtle rounded-control flex items-center justify-center text-text-secondary cursor-pointer",
+                }, h(Icon, { name: "X", size: 14 }))
+              ),
+              h("form", { onSubmit: handleCreatePlan, className: "flex flex-col gap-s-20" },
+                h("textarea", {
+                  rows: 6,
+                  autoFocus: true,
+                  value: newPlanText,
+                  onChange: (e) => setNewPlanText(e.target.value),
+                  placeholder: "Describe what you want to accomplish...",
+                  className: "w-full bg-bg-surface border border-border-default rounded-control p-s-12 text-body text-text-primary placeholder:text-text-tertiary focus:border-text-primary focus:outline-none resize-none",
+                }),
+                h("div", { className: "flex items-center justify-end gap-s-8" },
+                  h("button", {
+                    type: "button",
+                    onClick: () => setNewPlanModalOpen(false),
+                    className: "h-[36px] px-s-16 bg-transparent hover:bg-bg-subtle border border-border-subtle text-text-secondary text-body-medium font-body rounded-control cursor-pointer",
+                  }, "Cancel"),
+                  h("button", {
+                    type: "submit",
+                    className: "h-[36px] px-s-16 bg-accent-base hover:bg-accent-hover active:bg-accent-active text-text-primary text-body-medium font-body rounded-control cursor-pointer",
+                  }, "Start with Architect")
+                )
+              )
+            )
+          ),
+
+          // MODAL 2: EDIT STEP (480px)
+          editStepModal && h("div", {
+            className: "fixed inset-0 z-50 flex items-center justify-center p-s-16",
+            style: { backgroundColor: "rgba(26, 24, 20, 0.24)" },
+            onClick: (e) => { if (e.target === e.currentTarget) setEditStepModal(null); },
+          },
+            h("div", {
+              role: "dialog",
+              "aria-label": "Edit step",
+              className: "w-full max-w-[480px] bg-bg-surface border border-border-subtle rounded-modal shadow-aa-md p-s-24 flex flex-col gap-s-20",
+            },
+              h("div", { className: "flex items-center justify-between" },
+                h("h2", { className: "font-title text-modal-title text-text-primary" }, "Edit step"),
+                h("button", {
+                  type: "button",
+                  "aria-label": "Close modal",
+                  onClick: () => setEditStepModal(null),
+                  className: "w-s-24 h-s-24 bg-transparent hover:bg-bg-subtle rounded-control flex items-center justify-center text-text-secondary cursor-pointer",
+                }, h(Icon, { name: "X", size: 14 }))
+              ),
+              h("form", { onSubmit: handleSaveEditStepModal, className: "flex flex-col gap-s-16" },
+                h("div", { className: "flex flex-col gap-s-8" },
+                  h("label", { htmlFor: "edit-step-def", className: "font-label text-label uppercase text-text-secondary" }, "DEFINITION"),
+                  h("textarea", {
+                    id: "edit-step-def",
+                    rows: 3,
+                    value: editStepModal.step.definition,
+                    onChange: (e) =>
+                      setEditStepModal((prev) => ({
+                        ...prev,
+                        step: { ...prev.step, definition: e.target.value },
+                      })),
+                    className: "w-full bg-bg-surface border border-border-default rounded-control p-s-12 text-body text-text-primary focus:border-text-primary focus:outline-none resize-none",
+                  })
+                ),
+                h("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-s-16" },
+                  h("div", { className: "flex flex-col gap-s-8" },
+                    h("label", { htmlFor: "edit-step-type", className: "font-label text-label uppercase text-text-secondary" }, "STEP TYPE"),
+                    h("div", { className: "relative" },
+                      h("select", {
+                        id: "edit-step-type",
+                        value: editStepModal.step.type,
+                        onChange: (e) =>
+                          setEditStepModal((prev) => ({
+                            ...prev,
+                            step: { ...prev.step, type: e.target.value },
+                          })),
+                        className: "aa-select w-full h-s-40 bg-bg-surface border border-border-default rounded-control pl-[14px] pr-s-32 text-body text-text-primary focus:border-text-primary focus:outline-none cursor-pointer",
+                      },
+                        h("option", { value: "task" }, "task"),
+                        h("option", { value: "delay" }, "delay"),
+                        h("option", { value: "milestone" }, "milestone"),
+                        h("option", { value: "decision" }, "decision")
+                      ),
+                      h("span", { className: "pointer-events-none absolute right-s-12 top-1/2 -translate-y-1/2 text-text-secondary" },
+                        h(Icon, { name: "ChevronDown", size: 14 })
+                      )
+                    )
+                  ),
+                  h("div", { className: "flex flex-col gap-s-8" },
+                    h("label", { htmlFor: "edit-step-est", className: "font-label text-label uppercase text-text-secondary" }, "TIME ESTIMATE"),
+                    h("input", {
+                      id: "edit-step-est",
+                      type: "text",
+                      value: editStepModal.step.estimate,
+                      onChange: (e) =>
+                        setEditStepModal((prev) => ({
+                          ...prev,
+                          step: { ...prev.step, estimate: e.target.value },
+                        })),
+                      className: "h-s-40 bg-bg-surface border border-border-default rounded-control px-[14px] text-body text-text-primary focus:border-text-primary focus:outline-none",
+                    })
+                  )
+                ),
+                h("div", { className: "flex items-center justify-end gap-s-8 pt-s-4" },
+                  h("button", {
+                    type: "button",
+                    onClick: () => setEditStepModal(null),
+                    className: "h-[36px] px-s-16 bg-transparent hover:bg-bg-subtle border border-border-subtle text-text-secondary text-body-medium font-body rounded-control cursor-pointer",
+                  }, "Cancel"),
+                  h("button", {
+                    type: "submit",
+                    className: "h-[36px] px-s-16 bg-accent-base hover:bg-accent-hover active:bg-accent-active text-text-primary text-body-medium font-body rounded-control cursor-pointer",
+                  }, "Save")
+                )
+              )
+            )
+          ),
+
+          // MODAL 3: DELETE CONFIRMATION (400px)
+          deleteModal && h("div", {
+            className: "fixed inset-0 z-50 flex items-center justify-center p-s-16",
+            style: { backgroundColor: "rgba(26, 24, 20, 0.24)" },
+            onClick: (e) => { if (e.target === e.currentTarget) setDeleteModal(null); },
+          },
+            h("div", {
+              role: "dialog",
+              "aria-label": deleteModal.title,
+              className: "w-full max-w-[400px] bg-bg-surface border border-border-subtle rounded-modal shadow-aa-md p-s-24 flex flex-col gap-s-16",
+            },
+              h("h2", { className: "font-title text-modal-title text-text-primary" }, deleteModal.title),
+              h("p", { className: "text-body text-text-secondary" }, "This can't be undone."),
+              h("div", { className: "flex items-center justify-end gap-s-8 pt-s-4" },
+                h("button", {
+                  type: "button",
+                  onClick: () => setDeleteModal(null),
+                  className: "h-[36px] px-s-16 bg-transparent hover:bg-bg-subtle border border-border-subtle text-text-secondary text-body-medium font-body rounded-control cursor-pointer",
+                }, "Cancel"),
+                h("button", {
+                  type: "button",
+                  onClick: handleConfirmDelete,
+                  className: "h-[36px] px-s-16 bg-bg-surface hover:bg-bg-subtle border border-danger-border text-danger-text text-body-medium font-body rounded-control cursor-pointer",
+                }, "Delete")
+              )
+            )
+          )
+        );
+      }
+
+      const rootEl = document.getElementById("root");
+      ReactDOM.createRoot(rootEl).render(h(App));
+    })();
+  </script>
+
+
+</body></html>
